@@ -290,9 +290,12 @@ export function createExecApprovalForwarder(
     }
 
     const text = buildRequestMessage(request, nowMs());
+    // Filter out session targets - they receive popup via broadcast event
+    const targetsForText = targets.filter((t) => t.source !== "session");
+
     await deliverToTargets({
       cfg,
-      targets,
+      targets: targetsForText,
       text,
       deliver,
       shouldSend: () => pending.get(request.id) === pendingEntry,
